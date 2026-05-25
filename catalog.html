@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПЁСиКОТ - Каталог</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <body>
+<!-- PRELOADER С РОТАЦИЕЙ GIF -->
+<div class="preloader" id="preloader">
+    <div class="preloader-content">
+        <img src="images/loader1.gif" alt="Загрузка" class="preloader-gif" id="preloaderGif">
+        <div class="preloader-text">ПЁСиКОТ</div>
+        <div class="preloader-subtext" id="loadingText">Загрузка товаров...</div>
+        <div class="preloader-tip" id="loadingTip">🐾 Для ваших питомцев только лучшее</div>
+    </div>
+</div>
+    <header class="header">
+        ... остальной код ...
+    </header>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">
+                ПЁСи<span>КОТ</span>
+            </a>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Поиск товаров...">
+                <button id="searchBtn"><img src="images/search.png" class="icon-btn" alt="Найти"></button>
+            </div>
+            <nav class="nav-links">
+                <a href="catalog.html"><img src="images/catalog.png" class="icon" alt="Каталог"> Каталог</a>
+                <a href="cart.html" class="cart-link"><img src="images/cart.png" class="icon" alt="Корзина"> <span id="cartCount">0</span></a>
+                <a href="profile.html" id="profileLink"><img src="images/user.png" class="icon" alt="Профиль"> Профиль</a>
+                <a href="admin.html" id="adminLink" style="display:none;" class="admin-link"><img src="images/admin.png" class="icon" alt="Админка"> Админка</a>
+                <a href="login.html" id="loginLink"><img src="images/login.png" class="icon" alt="Вход"> Вход</a>
+                <a href="#" id="logoutBtn" style="display:none;"><img src="images/logout.png" class="icon" alt="Выход"> Выйти</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1>Каталог товаров</h1>
+        
+        <div class="catalog-layout">
+            <div class="filters-sidebar">
+                <h3><img src="images/filter.png" class="icon" alt="Фильтры"> Фильтры</h3>
+                
+                <div class="filter-section">
+                    <label><img src="images/paw.png" class="icon-btn" alt="Тип"> Тип питомца</label>
+                    <select id="filterPetType">
+                        <option value="all">Все</option>
+                        <option value="cat">Кошки</option>
+                        <option value="dog">Собаки</option>
+                        <option value="rodent">Грызуны</option>
+                        <option value="bird">Птицы</option>
+                        <option value="fish">Рыбы</option>
+                    </select>
+                </div>
+                
+                <div class="filter-section">
+                    <label><img src="images/price.png" class="icon-btn" alt="Цена"> Цена</label>
+                    <div class="price-range">
+                        <input type="number" id="priceMin" placeholder="от" value="0">
+                        <input type="number" id="priceMax" placeholder="до" value="10000">
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <label><img src="images/brand.png" class="icon-btn" alt="Бренд"> Бренд</label>
+                    <select id="filterBrand">
+                        <option value="all">Все бренды</option>
+                        <option value="Acana">Acana</option>
+                        <option value="Royal Canin">Royal Canin</option>
+                        <option value="Clean Paws">Clean Paws</option>
+                        <option value="Trixie">Trixie</option>
+                        <option value="Zigzag">Zigzag</option>
+                        <option value="Little One">Little One</option>
+                        <option value="PetMaster">PetMaster</option>
+                        <option value="Ferplast">Ferplast</option>
+                        <option value="Aquael">Aquael</option>
+                        <option value="Hill's">Hill's</option>
+                        <option value="Beaphar">Beaphar</option>
+                    </select>
+                </div>
+                
+                <div class="filter-section">
+                    <label><img src="images/star-filled.png" class="icon-btn" alt="Рейтинг"> Рейтинг</label>
+                    <div class="rating-option">
+                        <input type="radio" name="rating" id="rating0" value="0" checked>
+                        <label for="rating0">Любой</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="rating" id="rating4" value="4">
+                        <label for="rating4"><img src="images/star-filled.png" class="icon-btn"><img src="images/star-filled.png" class="icon-btn"><img src="images/star-filled.png" class="icon-btn"><img src="images/star-filled.png" class="icon-btn"><img src="images/star.png" class="icon-btn"> 4+</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="rating" id="rating3" value="3">
+                        <label for="rating3"><img src="images/star-filled.png" class="icon-btn"><img src="images/star-filled.png" class="icon-btn"><img src="images/star-filled.png" class="icon-btn"><img src="images/star.png" class="icon-btn"><img src="images/star.png" class="icon-btn"> 3+</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="rating" id="rating2" value="2">
+                        <label for="rating2"><img src="images/star-filled.png" class="icon-btn"><img src="images/star-filled.png" class="icon-btn"><img src="images/star.png" class="icon-btn"><img src="images/star.png" class="icon-btn"><img src="images/star.png" class="icon-btn"> 2+</label>
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <label><img src="images/stock.png" class="icon-btn" alt="Наличие"> Наличие</label>
+                    <div class="rating-option">
+                        <input type="checkbox" id="inStockOnly">
+                        <label for="inStockOnly">Только в наличии</label>
+                    </div>
+                </div>
+                
+                <div class="filter-buttons">
+                    <button class="filter-apply" onclick="applyFilters()"><img src="images/check.png" class="icon-btn" alt="Применить"> Применить</button>
+                    <button class="filter-reset" onclick="resetFilters()"><img src="images/reset.png" class="icon-btn" alt="Сбросить"> Сбросить</button>
+                </div>
+            </div>
+            
+            <div class="catalog-content">
+                <div class="sorting-bar">
+                    <div class="products-count" id="productsCount">Найдено товаров: 0</div>
+                    <div class="sorting-control">
+                        <label>Сортировать:</label>
+                        <select id="sortSelect">
+                            <option value="default">По умолчанию</option>
+                            <option value="price-asc">Цена: по возрастанию</option>
+                            <option value="price-desc">Цена: по убыванию</option>
+                            <option value="name-asc">Название: А-Я</option>
+                            <option value="rating-desc">По рейтингу</option>
+                            <option value="popular">По популярности</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="catalogGrid" class="products-grid"></div>
+            </div>
+        </div>
+    </main>
+
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()"><img src="images/close.png" class="icon-btn" alt="Закрыть" style="width:24px;height:24px;"></span>
+            
+            <div class="modal-body">
+                <div class="modal-image" id="modalImage"></div>
+                
+                <div class="modal-info">
+                    <h2 id="modalName"></h2>
+                    <div class="modal-brand" id="modalBrand"></div>
+                    <div class="modal-rating" id="modalRating"></div>
+                    <div class="modal-price">
+                        <span id="modalPrice"></span>
+                        <span class="modal-old-price" id="modalOldPrice"></span>
+                    </div>
+                    <div><span class="modal-stock" id="modalStock"></span></div>
+                    <div class="modal-characteristics">
+                        <h4>📋 Характеристики</h4>
+                        <div class="char-item"><span class="char-label">Тип питомца:</span><span class="char-value" id="modalPetType"></span></div>
+                        <div class="char-item"><span class="char-label">Бренд:</span><span class="char-value" id="modalBrandValue"></span></div>
+                        <div class="char-item"><span class="char-label">Артикул:</span><span class="char-value" id="modalSku"></span></div>
+                    </div>
+                    <button class="modal-add-to-cart" id="modalAddToCartBtn"><img src="images/cart.png" class="icon-btn" alt="Корзина"> Добавить в корзину</button>
+                </div>
+            </div>
+            
+            <div style="padding: 0 1.5rem 1rem 1.5rem;">
+                <div class="modal-description" id="modalDescription"></div>
+            </div>
+            
+            <div style="padding: 0 1.5rem 1.5rem 1.5rem; border-top: 1px solid #e2e8f0;">
+                <h3 style="margin-bottom: 1rem;">📝 Отзывы <span id="reviewsCount" style="font-size:0.8rem; color:#64748b;"></span></h3>
+                
+                <div id="reviewFormContainer" style="background:#f8fafc; padding:1rem; border-radius:16px; margin-bottom:1.5rem;">
+                    <h4 style="margin-bottom:0.8rem;">Оставить отзыв</h4>
+                    <div style="margin-bottom:0.8rem;">
+                        <label style="display:block; margin-bottom:0.3rem; font-size:0.8rem;">Ваша оценка:</label>
+                        <select id="reviewRating" style="padding:0.3rem; border-radius:8px; border:1px solid #cbd5e1;">
+                            <option value="5">★★★★★ (5)</option>
+                            <option value="4">★★★★☆ (4)</option>
+                            <option value="3">★★★☆☆ (3)</option>
+                            <option value="2">★★☆☆☆ (2)</option>
+                            <option value="1">★☆☆☆☆ (1)</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom:0.8rem;">
+                        <label style="display:block; margin-bottom:0.3rem; font-size:0.8rem;">Ваш отзыв:</label>
+                        <textarea id="reviewComment" rows="3" style="width:100%; padding:0.5rem; border-radius:12px; border:1px solid #cbd5e1;" placeholder="Поделитесь впечатлениями..."></textarea>
+                    </div>
+                    <button onclick="submitReview()" style="background:linear-gradient(135deg,#15803d,#22c55e); color:white; border:none; padding:0.5rem 1rem; border-radius:30px; font-size:0.8rem; cursor:pointer;">✍️ Отправить отзыв</button>
+                </div>
+                
+                <div id="modalReviewsList" style="max-height:300px; overflow-y:auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column"><h3>ПЁСиКОТ</h3><p>Интернет-магазин зоотоваров</p><p>С заботой о ваших питомцах с 2022 года</p></div>
+                <div class="footer-column"><h3>Контакты</h3><p>📍 г. Королёв, микрорайон Болшево, ул. Пушкинская, д. 15</p><p>📞 +7 (495) 123-45-67</p><p>✉️ info@pesikot.ru</p><p>⏰ Ежедневно: 10:00 - 20:00</p></div>
+                <div class="footer-column"><h3>Информация</h3><p><a href="about.html">О магазине</a></p><p><a href="delivery.html">Доставка и оплата</a></p><p><a href="return.html">Возврат товара</a></p><p><a href="privacy.html">Политика конфиденциальности</a></p></div>
+                <div class="footer-column"><h3>Реквизиты</h3><p>ООО «ПЁСиКОТ»</p><p>ИНН: 7735195292</p><p>ОГРН: 1227700374065</p><p>г. Москва, г. Зеленоград</p></div>
+            </div>
+            <div class="footer-bottom"><p>© 2022-2026 ПЁСиКОТ. Все права защищены.</p><p>Дипломный проект студентки 3 курса Долгушиной Валерии Викторовны</p><p>ГАПОУ ТО «Тюменский техникум строительной индустрии и городского хозяйства»</p></div>
+        </div>
+    </footer>
+
+ <!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCbY2-UqfVaPtl5UeU6lDl4yiCIVHumlXI",
+        authDomain: "petshop-82450.firebaseapp.com",
+        projectId: "petshop-82450",
+        storageBucket: "petshop-82450.firebasestorage.app",
+        messagingSenderId: "915199184769",
+        appId: "1:915199184769:web:ad9dae9f01e0797b29e280"
+    };
+    firebase.initializeApp(firebaseConfig);
+    window.db = firebase.firestore();
+    window.auth = firebase.auth();
+    console.log('✅ Firebase инициализирован');
+</script>
+
+<script src="js/firebase-db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/main.js"></script>
+<script>
+    // Ротация GIF и текстов загрузки
+    const gifList = [
+        'images/loader1.gif',
+        'images/loader2.gif',
+        'images/loader3.gif',
+        'images/loader4.gif',
+        'images/loader5.gif'
+    ];
+    
+    const loadingTexts = [
+        'Загрузка товаров...',
+        'Подготовка каталога...',
+        'Упаковываем заказы...',
+        'Кормим питомцев...',
+        'Ищем лучшие цены...',
+        'Загружаем игрушки...',
+        'Проверяем наличие...',
+        'Всё для ваших любимцев...'
+    ];
+    
+    const tips = [
+        '🐾 Кошки обожают игрушки-мышки!',
+        '🐶 Собакам нужны ежедневные прогулки',
+        '🐹 Грызуны любят лабиринты и туннели',
+        '🐦 Попугаям нужны зеркала и колокольчики',
+        '🐟 Рыбкам важен чистый аквариум',
+        '💧 Свежая вода — залог здоровья питомца',
+        '🦷 Регулярно чистите зубы животным',
+        '🏠 У питомца должно быть своё место'
+    ];
+    
+    let currentIndex = 0;
+    const gifElement = document.getElementById('preloaderGif');
+    const textElement = document.getElementById('loadingText');
+    const tipElement = document.getElementById('loadingTip');
+    
+    // Меняем GIF каждые 1.5 секунды
+    if (gifElement) {
+        const interval = setInterval(() => {
+            currentIndex = (currentIndex + 1) % gifList.length;
+            gifElement.src = gifList[currentIndex];
+            
+            if (textElement) {
+                textElement.textContent = loadingTexts[currentIndex % loadingTexts.length];
+            }
+            if (tipElement) {
+                tipElement.textContent = tips[currentIndex % tips.length];
+            }
+        }, 1500);
+        
+        // Очищаем интервал после загрузки страницы
+        window.addEventListener('load', function() {
+            clearInterval(interval);
+            const preloader = document.getElementById('preloader');
+            if (preloader) {
+                setTimeout(() => {
+                    preloader.classList.add('hidden');
+                    setTimeout(() => {
+                        preloader.style.display = 'none';
+                    }, 500);
+                }, 500);
+            }
+        });
+    }
+    
+    // Скрываем preloader после полной загрузки
+    window.addEventListener('load', function() {
+        const preloader = document.getElementById('preloader');
+        if (preloader) {
+            setTimeout(() => {
+                preloader.classList.add('hidden');
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, 500);
+            }, 800);
+        }
+    });
+</script>
+</body>
+</html>

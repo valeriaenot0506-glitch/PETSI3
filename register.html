@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПЁСиКОТ - Регистрация</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .password-wrapper { position: relative; display: flex; align-items: center; }
+        .password-wrapper input { flex: 1; padding-right: 45px; }
+        .toggle-password { position: absolute; right: 12px; cursor: pointer; font-size: 1.2rem; background: none; border: none; }
+        
+        /* Стили для капчи */
+        .captcha-container {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 16px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+        .captcha-code {
+            background: linear-gradient(135deg, #2d3748, #1a202c);
+            color: #e2e8f0;
+            font-size: 2rem;
+            font-weight: bold;
+            letter-spacing: 8px;
+            font-family: monospace;
+            padding: 0.8rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 1rem;
+            text-decoration: line-through;
+            text-decoration-thickness: 2px;
+            text-decoration-color: #ef4444;
+            user-select: none;
+        }
+        .captcha-input {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: center;
+        }
+        .captcha-input input {
+            width: 150px;
+            text-align: center;
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+        }
+        .captcha-refresh {
+            background: #64748b;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .captcha-refresh:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body>
+    <body>
+<!-- PRELOADER С РОТАЦИЕЙ GIF -->
+<div class="preloader" id="preloader">
+    <div class="preloader-content">
+        <img src="images/loader1.gif" alt="Загрузка" class="preloader-gif" id="preloaderGif">
+        <div class="preloader-text">ПЁСиКОТ</div>
+        <div class="preloader-subtext" id="loadingText">Загрузка товаров...</div>
+        <div class="preloader-tip" id="loadingTip">🐾 Для ваших питомцев только лучшее</div>
+    </div>
+</div>
+
+    <header class="header">
+        ... остальной код ...
+    </header>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">ПЁСи<span>КОТ</span></a>
+            <nav class="nav-links">
+                <a href="catalog.html"><img src="images/catalog.png" class="icon" alt="Каталог"> Каталог</a>
+                <a href="cart.html" class="cart-link"><img src="images/cart.png" class="icon" alt="Корзина"> <span id="cartCount">0</span></a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h1 style="text-align:center;">Регистрация</h1>
+                
+                <div id="errorMsg" style="color:#dc2626; text-align:center; margin-bottom:1rem; display:none; padding:0.5rem; background:#fee2e2; border-radius:12px;"></div>
+                <div id="successMsg" style="color:#15803d; text-align:center; margin-bottom:1rem; display:none; padding:0.5rem; background:#dcfce7; border-radius:12px;"></div>
+                
+                <form id="registerForm">
+                    <div class="form-group"><label>Имя *</label><input type="text" id="regName" required></div>
+                    <div class="form-group"><label>Email *</label><input type="email" id="regEmail" required></div>
+                    <div class="form-group"><label>Телефон</label><input type="tel" id="regPhone"></div>
+                    <div class="form-group"><label>Адрес доставки</label><input type="text" id="regAddress"></div>
+                    
+                    <div class="form-group">
+                        <label>Пароль *</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="regPassword" required>
+                            <span class="toggle-password" onclick="togglePassword('regPassword', this)">👁️</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Подтверждение пароля *</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="regPasswordConfirm" required>
+                            <span class="toggle-password" onclick="togglePassword('regPasswordConfirm', this)">👁️</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Капча -->
+                    <div class="captcha-container">
+                        <div class="captcha-code" id="captchaCode">XXXX</div>
+                        <div class="captcha-input">
+                            <input type="text" id="captchaInput" placeholder="Введите код" maxlength="4">
+                            <button type="button" class="captcha-refresh" onclick="generateCaptcha()">🔄 Обновить</button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary" style="width:100%;">Зарегистрироваться</button>
+                </form>
+                
+                <p style="text-align:center; margin-top:1.5rem;">Уже есть аккаунт? <a href="login.html">Войти</a></p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer"><div class="container"><p>ПЁСиКОТ — интернет-магазин зоотоваров</p></div></footer>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCbY2-UqfVaPtl5UeU6lDl4yiCIVHumlXI",
+            authDomain: "petshop-82450.firebaseapp.com",
+            projectId: "petshop-82450",
+            storageBucket: "petshop-82450.firebasestorage.app",
+            messagingSenderId: "915199184769",
+            appId: "1:915199184769:web:ad9dae9f01e0797b29e280"
+        };
+        firebase.initializeApp(firebaseConfig);
+        window.db = firebase.firestore();
+        window.auth = firebase.auth();
+    </script>
+
+    <script src="js/firebase-db.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script>
+        let currentCaptcha = '';
+        
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz0123456789';
+            let result = '';
+            for (let i = 0; i < 4; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            currentCaptcha = result;
+            const captchaElement = document.getElementById('captchaCode');
+            if (captchaElement) {
+                captchaElement.textContent = currentCaptcha;
+                captchaElement.style.textDecoration = 'line-through';
+                captchaElement.style.textDecorationThickness = '2px';
+                captchaElement.style.textDecorationColor = '#ef4444';
+            }
+        }
+        
+        function togglePassword(fieldId, element) {
+            const input = document.getElementById(fieldId);
+            if (input.type === 'password') { input.type = 'text'; element.textContent = '🙈'; }
+            else { input.type = 'password'; element.textContent = '👁️'; }
+        }
+        
+        async function handleRegister(name, email, password, phone, address, captchaInput) {
+            if (!name || !email || !password) {
+                return { success: false, error: 'Заполните все обязательные поля' };
+            }
+            
+            if (password.length < 6) {
+                return { success: false, error: 'Пароль должен быть не менее 6 символов' };
+            }
+            
+            if (captchaInput !== currentCaptcha) {
+                generateCaptcha();
+                return { success: false, error: 'Неверный код с картинки' };
+            }
+            
+            try {
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                await db.collection('users').doc(user.uid).set({
+                    email: email,
+                    name: name,
+                    phone: phone || '',
+                    address: address || '',
+                    role: 'user',
+                    createdAt: new Date().toISOString()
+                });
+                
+                const safeUser = {
+                    id: user.uid,
+                    email: email,
+                    name: name,
+                    role: 'user',
+                    phone: phone || '',
+                    address: address || ''
+                };
+                
+                localStorage.setItem('petshop_current_user', JSON.stringify(safeUser));
+                updateAuthUI();
+                return { success: true };
+            } catch (error) {
+                let errorText = 'Ошибка регистрации';
+                if (error.code === 'auth/email-already-in-use') errorText = 'Пользователь с таким email уже существует';
+                else if (error.code === 'auth/weak-password') errorText = 'Слишком простой пароль';
+                else errorText = error.message;
+                return { success: false, error: errorText };
+            }
+        }
+        
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const phone = document.getElementById('regPhone').value;
+            const address = document.getElementById('regAddress').value;
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regPasswordConfirm').value;
+            const captchaInput = document.getElementById('captchaInput').value;
+            
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('successMsg').style.display = 'none';
+            
+            if (password !== confirm) {
+                document.getElementById('errorMsg').textContent = 'Пароли не совпадают';
+                document.getElementById('errorMsg').style.display = 'block';
+                return;
+            }
+            
+            const result = await handleRegister(name, email, password, phone, address, captchaInput);
+            
+            if (result.success) {
+                document.getElementById('successMsg').textContent = 'Регистрация успешна! Перенаправление...';
+                document.getElementById('successMsg').style.display = 'block';
+                setTimeout(() => window.location.href = 'index.html', 2000);
+            } else {
+                document.getElementById('errorMsg').textContent = result.error;
+                document.getElementById('errorMsg').style.display = 'block';
+                document.getElementById('captchaInput').value = '';
+                generateCaptcha();
+            }
+        });
+        
+        generateCaptcha();
+        updateCartCount();
+    </script>
+<script>
+    // Ротация GIF и текстов загрузки
+    const gifList = [
+        'images/loader1.gif',
+        'images/loader2.gif',
+        'images/loader3.gif',
+        'images/loader4.gif',
+        'images/loader5.gif'
+    ];
+    
+    const loadingTexts = [
+        'Загрузка товаров...',
+        'Подготовка каталога...',
+        'Упаковываем заказы...',
+        'Кормим питомцев...',
+        'Ищем лучшие цены...',
+        'Загружаем игрушки...',
+        'Проверяем наличие...',
+        'Всё для ваших любимцев...'
+    ];
+    
+    const tips = [
+        '🐾 Кошки обожают игрушки-мышки!',
+        '🐶 Собакам нужны ежедневные прогулки',
+        '🐹 Грызуны любят лабиринты и туннели',
+        '🐦 Попугаям нужны зеркала и колокольчики',
+        '🐟 Рыбкам важен чистый аквариум',
+        '💧 Свежая вода — залог здоровья питомца',
+        '🦷 Регулярно чистите зубы животным',
+        '🏠 У питомца должно быть своё место'
+    ];
+    
+    let currentIndex = 0;
+    const gifElement = document.getElementById('preloaderGif');
+    const textElement = document.getElementById('loadingText');
+    const tipElement = document.getElementById('loadingTip');
+    
+    // Меняем GIF каждые 1.5 секунды
+    if (gifElement) {
+        const interval = setInterval(() => {
+            currentIndex = (currentIndex + 1) % gifList.length;
+            gifElement.src = gifList[currentIndex];
+            
+            if (textElement) {
+                textElement.textContent = loadingTexts[currentIndex % loadingTexts.length];
+            }
+            if (tipElement) {
+                tipElement.textContent = tips[currentIndex % tips.length];
+            }
+        }, 1500);
+        
+        // Очищаем интервал после загрузки страницы
+        window.addEventListener('load', function() {
+            clearInterval(interval);
+            const preloader = document.getElementById('preloader');
+            if (preloader) {
+                setTimeout(() => {
+                    preloader.classList.add('hidden');
+                    setTimeout(() => {
+                        preloader.style.display = 'none';
+                    }, 500);
+                }, 500);
+            }
+        });
+    }
+    
+    // Скрываем preloader после полной загрузки
+    window.addEventListener('load', function() {
+        const preloader = document.getElementById('preloader');
+        if (preloader) {
+            setTimeout(() => {
+                preloader.classList.add('hidden');
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, 500);
+            }, 800);
+        }
+    });
+</script>
+</body>
+</html>

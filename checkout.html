@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПЁСиКОТ - Оформление заказа</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .error-message { background: #fee2e2; border-left: 4px solid #dc2626; padding: 1rem; border-radius: 12px; margin-bottom: 1rem; color: #991b1b; }
+        .cart-item-checkout { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #e2e8f0; }
+        .btn-primary { cursor: pointer; width: 100%; border: none; background: linear-gradient(135deg, #15803d, #22c55e); padding: 0.8rem; border-radius: 50px; color: white; font-weight: 600; }
+        .cart-layout { display: grid; grid-template-columns: 1fr 320px; gap: 2rem; margin: 2rem 0; }
+        .cart-summary { background: white; border-radius: 20px; padding: 1.5rem; height: fit-content; position: sticky; top: 100px; }
+        .summary-row { display: flex; justify-content: space-between; padding: 0.8rem 0; border-bottom: 1px solid #f1f5f9; }
+        .summary-row.total { font-size: 1.2rem; font-weight: 800; color: #15803d; border-bottom: none; margin-top: 0.5rem; padding-top: 1rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.3rem; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.7rem; border: 2px solid #e2e8f0; border-radius: 12px; }
+    </style>
+</head>
+<body>
+    <body>
+<!-- PRELOADER С РОТАЦИЕЙ GIF -->
+<div class="preloader" id="preloader">
+    <div class="preloader-content">
+        <img src="images/loader1.gif" alt="Загрузка" class="preloader-gif" id="preloaderGif">
+        <div class="preloader-text">ПЁСиКОТ</div>
+        <div class="preloader-subtext" id="loadingText">Загрузка товаров...</div>
+        <div class="preloader-tip" id="loadingTip">🐾 Для ваших питомцев только лучшее</div>
+    </div>
+</div>
+
+    <header class="header">
+        ... остальной код ...
+    </header>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">ПЁСи<span>КОТ</span></a>
+            <nav class="nav-links">
+                <a href="catalog.html"><img src="images/catalog.png" class="icon" alt="Каталог"> Каталог</a>
+                <a href="cart.html" class="cart-link"><img src="images/cart.png" class="icon" alt="Корзина"> <span id="cartCount">0</span></a>
+                <a href="profile.html" id="profileLink"><img src="images/user.png" class="icon" alt="Профиль"> Профиль</a>
+                <a href="login.html" id="loginLink"><img src="images/login.png" class="icon" alt="Вход"> Вход</a>
+                <a href="#" id="logoutBtn" style="display:none;"><img src="images/logout.png" class="icon" alt="Выход"> Выйти</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="notAuthorizedMsg" class="error-message" style="display:none;">⚠️ Для оформления заказа необходимо <a href="login.html">войти</a></div>
+        <div id="emptyCartMsg" class="error-message" style="display:none;">🛒 Ваша корзина пуста. <a href="catalog.html">Перейти в каталог</a></div>
+        
+        <div id="checkoutFormContainer" style="display:none;">
+            <h1>Оформление заказа</h1>
+            <div class="cart-layout">
+                <div>
+                    <div class="form-group"><label>ФИО *</label><input type="text" id="fullName" required></div>
+                    <div class="form-group"><label>Телефон *</label><input type="tel" id="phone" required></div>
+                    <div class="form-group"><label>Email *</label><input type="email" id="email" required></div>
+                    <div class="form-group"><label>Адрес доставки *</label><textarea id="address" rows="2" required></textarea></div>
+                    <div class="form-group"><label>Способ доставки</label><select id="deliveryMethod"><option value="courier">Курьером (250 ₽)</option><option value="pickup">Самовывоз (бесплатно)</option></select></div>
+                    <div class="form-group"><label>Способ оплаты</label><select id="paymentMethod"><option value="online">Оплата онлайн</option><option value="card_courier">Картой курьеру</option><option value="cash">Наличными курьеру</option></select></div>
+                    <div class="form-group"><label>Комментарий</label><textarea id="comment" rows="2"></textarea></div>
+                    <button class="btn-primary" id="submitOrderBtn">✅ Подтвердить заказ</button>
+                </div>
+                <div class="cart-summary">
+                    <h3>Ваш заказ</h3>
+                    <div id="orderItems"></div>
+                    <div class="summary-row"><span>Промокод:</span><input type="text" id="promoCode" placeholder="PET10 или PET20" style="width:120px;padding:5px;border-radius:8px;"></div>
+                    <div class="summary-row"><span>Скидка:</span><span id="discountAmount">0 ₽</span></div>
+                    <div class="summary-row"><span>Доставка:</span><span id="deliveryAmount">0 ₽</span></div>
+                    <div class="summary-row total"><span>Итого:</span><span id="checkoutTotal">0 ₽</span></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer"><div class="container"><p>ПЁСиКОТ — интернет-магазин зоотоваров</p></div></footer>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCbY2-UqfVaPtl5UeU6lDl4yiCIVHumlXI",
+            authDomain: "petshop-82450.firebaseapp.com",
+            projectId: "petshop-82450",
+            storageBucket: "petshop-82450.firebasestorage.app",
+            messagingSenderId: "915199184769",
+            appId: "1:915199184769:web:ad9dae9f01e0797b29e280"
+        };
+        firebase.initializeApp(firebaseConfig);
+        window.db = firebase.firestore();
+        window.auth = firebase.auth();
+    </script>
+
+    <script src="js/firebase-db.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script>
+        let cartItems = [];
+        let currentUser = null;
+        
+        async function initCheckout() {
+            console.log('📄 Инициализация checkout.html');
+            
+            currentUser = await getCurrentUser();
+            if (!currentUser) {
+                document.getElementById('notAuthorizedMsg').style.display = 'block';
+                document.getElementById('checkoutFormContainer').style.display = 'none';
+                return;
+            }
+            
+            // Получаем корзину из Firestore (по userId)
+            cartItems = await getCart(currentUser.id);
+            console.log('Корзина из Firestore:', cartItems.length, 'товаров');
+            
+            if (!cartItems || cartItems.length === 0) {
+                document.getElementById('emptyCartMsg').style.display = 'block';
+                document.getElementById('checkoutFormContainer').style.display = 'none';
+                return;
+            }
+            
+            document.getElementById('checkoutFormContainer').style.display = 'block';
+            
+            if (currentUser.name) document.getElementById('fullName').value = currentUser.name;
+            if (currentUser.phone) document.getElementById('phone').value = currentUser.phone;
+            if (currentUser.email) document.getElementById('email').value = currentUser.email;
+            if (currentUser.address) document.getElementById('address').value = currentUser.address;
+            
+            renderOrderItems();
+            updateTotal();
+            
+            document.getElementById('deliveryMethod').addEventListener('change', updateTotal);
+            document.getElementById('promoCode').addEventListener('input', updateTotal);
+            
+            const submitBtn = document.getElementById('submitOrderBtn');
+            submitBtn.onclick = createOrder;
+        }
+        
+        function renderOrderItems() {
+            const container = document.getElementById('orderItems');
+            if (!container) return;
+            
+            let html = '';
+            for (let i = 0; i < cartItems.length; i++) {
+                const item = cartItems[i];
+                const itemTotal = (item.price || 0) * (item.quantity || 1);
+                html += `<div class="cart-item-checkout">
+                    <span>${escapeHtml(item.name)} x${item.quantity}</span>
+                    <span>${itemTotal.toLocaleString()} ₽</span>
+                </div>`;
+            }
+            container.innerHTML = html;
+        }
+        
+        function updateTotal() {
+            let subtotal = 0;
+            for (let i = 0; i < cartItems.length; i++) {
+                subtotal += (cartItems[i].price || 0) * (cartItems[i].quantity || 1);
+            }
+            
+            const deliveryMethod = document.getElementById('deliveryMethod').value;
+            const deliveryPrice = deliveryMethod === 'courier' ? 250 : 0;
+            
+            const promoCode = document.getElementById('promoCode').value;
+            let discount = 0;
+            if (promoCode === 'PET10') discount = subtotal * 0.1;
+            else if (promoCode === 'PET20') discount = subtotal * 0.2;
+            
+            const total = subtotal - discount + deliveryPrice;
+            
+            document.getElementById('discountAmount').textContent = `${Math.floor(discount).toLocaleString()} ₽`;
+            document.getElementById('deliveryAmount').textContent = `${deliveryPrice.toLocaleString()} ₽`;
+            document.getElementById('checkoutTotal').textContent = `${Math.floor(total).toLocaleString()} ₽`;
+        }
+        
+        async function createOrder() {
+            console.log('🛒 createOrder вызвана');
+            
+            const fullName = document.getElementById('fullName').value;
+            const phone = document.getElementById('phone').value;
+            const email = document.getElementById('email').value;
+            const address = document.getElementById('address').value;
+            const deliveryMethod = document.getElementById('deliveryMethod').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const comment = document.getElementById('comment').value;
+            const promoCode = document.getElementById('promoCode').value;
+            
+            if (!fullName || !phone || !email || !address) {
+                alert('❌ Заполните все обязательные поля');
+                return;
+            }
+            
+            let subtotal = 0;
+            for (let i = 0; i < cartItems.length; i++) {
+                subtotal += (cartItems[i].price || 0) * (cartItems[i].quantity || 1);
+            }
+            
+            const deliveryPrice = deliveryMethod === 'courier' ? 250 : 0;
+            let discount = 0;
+            if (promoCode === 'PET10') discount = subtotal * 0.1;
+            else if (promoCode === 'PET20') discount = subtotal * 0.2;
+            const total = subtotal - discount + deliveryPrice;
+            
+            const order = {
+                userId: currentUser.id,
+                userEmail: currentUser.email,
+                userName: currentUser.name,
+                fullName: fullName,
+                phone: phone,
+                email: email,
+                address: address,
+                deliveryMethod: deliveryMethod,
+                paymentMethod: paymentMethod,
+                comment: comment,
+                items: cartItems.map(item => ({
+                    productId: item.productId,
+                    name: item.name,
+                    price: item.price,
+                    quantity: item.quantity
+                })),
+                subtotal: subtotal,
+                discount: Math.floor(discount),
+                deliveryPrice: deliveryPrice,
+                total: Math.floor(total),
+                promoCode: promoCode || null,
+                status: 'new',
+                createdAt: new Date().toISOString()
+            };
+            
+            try {
+                const docRef = await db.collection('orders').add(order);
+                console.log('✅ Заказ создан, ID:', docRef.id);
+                
+                // Очищаем корзину в Firestore
+                await db.collection('carts').doc(currentUser.id).set({ 
+                    userId: currentUser.id, 
+                    items: [], 
+                    updatedAt: new Date().toISOString() 
+                });
+                
+                alert(`✅ Заказ #${docRef.id.slice(-6)} успешно оформлен!\nСумма: ${Math.floor(total).toLocaleString()} ₽`);
+                window.location.href = 'profile.html';
+            } catch(error) {
+                console.error('❌ Ошибка:', error);
+                alert('❌ Ошибка при оформлении заказа: ' + error.message);
+            }
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text).replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+        }
+        
+        initCheckout();
+        updateCartCount();
+        updateAuthUI();
+    </script>
+<script>
+    // Ротация GIF и текстов загрузки
+    const gifList = [
+        'images/loader1.gif',
+        'images/loader2.gif',
+        'images/loader3.gif',
+        'images/loader4.gif',
+        'images/loader5.gif'
+    ];
+    
+    const loadingTexts = [
+        'Загрузка товаров...',
+        'Подготовка каталога...',
+        'Упаковываем заказы...',
+        'Кормим питомцев...',
+        'Ищем лучшие цены...',
+        'Загружаем игрушки...',
+        'Проверяем наличие...',
+        'Всё для ваших любимцев...'
+    ];
+    
+    const tips = [
+        '🐾 Кошки обожают игрушки-мышки!',
+        '🐶 Собакам нужны ежедневные прогулки',
+        '🐹 Грызуны любят лабиринты и туннели',
+        '🐦 Попугаям нужны зеркала и колокольчики',
+        '🐟 Рыбкам важен чистый аквариум',
+        '💧 Свежая вода — залог здоровья питомца',
+        '🦷 Регулярно чистите зубы животным',
+        '🏠 У питомца должно быть своё место'
+    ];
+    
+    let currentIndex = 0;
+    const gifElement = document.getElementById('preloaderGif');
+    const textElement = document.getElementById('loadingText');
+    const tipElement = document.getElementById('loadingTip');
+    
+    // Меняем GIF каждые 1.5 секунды
+    if (gifElement) {
+        const interval = setInterval(() => {
+            currentIndex = (currentIndex + 1) % gifList.length;
+            gifElement.src = gifList[currentIndex];
+            
+            if (textElement) {
+                textElement.textContent = loadingTexts[currentIndex % loadingTexts.length];
+            }
+            if (tipElement) {
+                tipElement.textContent = tips[currentIndex % tips.length];
+            }
+        }, 1500);
+        
+        // Очищаем интервал после загрузки страницы
+        window.addEventListener('load', function() {
+            clearInterval(interval);
+            const preloader = document.getElementById('preloader');
+            if (preloader) {
+                setTimeout(() => {
+                    preloader.classList.add('hidden');
+                    setTimeout(() => {
+                        preloader.style.display = 'none';
+                    }, 500);
+                }, 500);
+            }
+        });
+    }
+    
+    // Скрываем preloader после полной загрузки
+    window.addEventListener('load', function() {
+        const preloader = document.getElementById('preloader');
+        if (preloader) {
+            setTimeout(() => {
+                preloader.classList.add('hidden');
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, 500);
+            }, 800);
+        }
+    });
+</script>
+</body>
+</html>

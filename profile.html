@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПЁСиКОТ - Личный кабинет</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .order-card { background: white; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        .order-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; padding-bottom: 0.8rem; border-bottom: 2px solid #dcfce7; }
+        .order-status { padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .status-new { background: #fef3c7; color: #d97706; }
+        .status-paid { background: #dbeafe; color: #2563eb; }
+        .status-shipped { background: #dcfce7; color: #15803d; }
+        .status-completed { background: #dcfce7; color: #15803d; }
+        .status-cancelled { background: #fee2e2; color: #dc2626; }
+        .order-item { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #f1f5f9; }
+        .order-total { text-align: right; font-weight: bold; font-size: 1.1rem; margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid #e2e8f0; color: #15803d; }
+        .profile-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; }
+        .profile-sidebar { background: white; border-radius: 24px; padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); height: fit-content; }
+        .profile-avatar { text-align: center; font-size: 4rem; margin-bottom: 1rem; }
+        .profile-info p { margin: 0.5rem 0; padding: 0.5rem; border-bottom: 1px solid #e2e8f0; }
+        .profile-info strong { color: #475569; width: 100px; display: inline-block; }
+        .orders-list { background: white; border-radius: 24px; padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        @media (max-width: 768px) { .profile-layout { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <body>
+<!-- PRELOADER С РОТАЦИЕЙ GIF -->
+<div class="preloader" id="preloader">
+    <div class="preloader-content">
+        <img src="images/loader1.gif" alt="Загрузка" class="preloader-gif" id="preloaderGif">
+        <div class="preloader-text">ПЁСиКОТ</div>
+        <div class="preloader-subtext" id="loadingText">Загрузка товаров...</div>
+        <div class="preloader-tip" id="loadingTip">🐾 Для ваших питомцев только лучшее</div>
+    </div>
+</div>
+
+    <header class="header">
+        ... остальной код ...
+    </header>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">ПЁСи<span>КОТ</span></a>
+            <div class="search-bar"><input type="text" id="searchInput" placeholder="Поиск товаров..."><button id="searchBtn"><img src="images/search.png" class="icon-btn" alt="Найти"></button></div>
+            <nav class="nav-links">
+                <a href="catalog.html"><img src="images/catalog.png" class="icon" alt="Каталог"> Каталог</a>
+                <a href="cart.html" class="cart-link"><img src="images/cart.png" class="icon" alt="Корзина"> <span id="cartCount">0</span></a>
+                <a href="profile.html" id="profileLink"><img src="images/user.png" class="icon" alt="Профиль"> Профиль</a>
+                <a href="admin.html" id="adminLink" style="display:none;" class="admin-link"><img src="images/admin.png" class="icon" alt="Админка"> Админка</a>
+                <a href="login.html" id="loginLink"><img src="images/login.png" class="icon" alt="Вход"> Вход</a>
+                <a href="#" id="logoutBtn" style="display:none;"><img src="images/logout.png" class="icon" alt="Выход"> Выйти</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="notLoggedIn" style="display:none; text-align:center; padding:3rem;"><h2>🔒 Требуется авторизация</h2><p>Пожалуйста, <a href="login.html">войдите</a> или <a href="register.html">зарегистрируйтесь</a></p></div>
+        <div id="profileContent" style="display:none;">
+            <h1>👤 Личный кабинет</h1>
+            <div class="profile-layout">
+                <div class="profile-sidebar">
+                    <div class="profile-avatar">🐾</div>
+                    <div class="profile-info">
+                        <h3 id="userNameDisplay"></h3>
+                        <p><strong>Email:</strong> <span id="userEmailDisplay"></span></p>
+                        <p><strong>Телефон:</strong> <span id="userPhone"></span></p>
+                        <p><strong>Адрес:</strong> <span id="userAddress"></span></p>
+                        <p><strong>Роль:</strong> <span id="userRole"></span></p>
+                    </div>
+                </div>
+                <div class="orders-list"><h2>📦 Мои заказы</h2><div id="ordersHistory"></div></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer"><div class="container"><p>ПЁСиКОТ — интернет-магазин зоотоваров</p></div></footer>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCbY2-UqfVaPtl5UeU6lDl4yiCIVHumlXI",
+            authDomain: "petshop-82450.firebaseapp.com",
+            projectId: "petshop-82450",
+            storageBucket: "petshop-82450.firebasestorage.app",
+            messagingSenderId: "915199184769",
+            appId: "1:915199184769:web:ad9dae9f01e0797b29e280"
+        };
+        firebase.initializeApp(firebaseConfig);
+        window.db = firebase.firestore();
+        window.auth = firebase.auth();
+    </script>
+
+    <script src="js/firebase-db.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script>
+        let currentUser = null;
+        
+        async function loadProfile() {
+            currentUser = await getCurrentUser();
+            if (!currentUser) {
+                document.getElementById('notLoggedIn').style.display = 'block';
+                document.getElementById('profileContent').style.display = 'none';
+                return;
+            }
+            
+            document.getElementById('notLoggedIn').style.display = 'none';
+            document.getElementById('profileContent').style.display = 'block';
+            
+            document.getElementById('userNameDisplay').textContent = currentUser.name || 'Пользователь';
+            document.getElementById('userEmailDisplay').textContent = currentUser.email;
+            document.getElementById('userPhone').textContent = currentUser.phone || 'Не указан';
+            document.getElementById('userAddress').textContent = currentUser.address || 'Не указан';
+            document.getElementById('userRole').innerHTML = currentUser.role === 'admin' ? '👑 Администратор' : '👤 Пользователь';
+            
+            await loadOrders();
+        }
+        
+        async function loadOrders() {
+            const container = document.getElementById('ordersHistory');
+            if (!container) return;
+            
+            container.innerHTML = '<p style="text-align:center;padding:2rem;">⏳ Загрузка заказов...</p>';
+            
+            try {
+                // Простой запрос без сортировки (чтобы не требовать индекс)
+                const snapshot = await db.collection('orders')
+                    .where('userId', '==', currentUser.id)
+                    .get();
+                
+                const orders = [];
+                snapshot.forEach(doc => {
+                    const orderData = doc.data();
+                    orders.push({ 
+                        id: doc.id, 
+                        ...orderData,
+                        // Если нет createdAt, используем время создания документа
+                        createdAt: orderData.createdAt || new Date(doc.createTime?.toDate() || Date.now()).toISOString()
+                    });
+                });
+                
+                // Сортируем на клиенте
+                orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                
+                console.log('📦 Загружено заказов:', orders.length);
+                
+                if (orders.length === 0) {
+                    container.innerHTML = '<p style="text-align:center;padding:2rem;">📭 У вас пока нет заказов</p>';
+                    return;
+                }
+                
+                let html = '';
+                for (let i = 0; i < orders.length; i++) {
+                    const order = orders[i];
+                    const statusClass = getStatusClass(order.status);
+                    const statusText = getStatusText(order.status);
+                    
+                    let itemsHtml = '';
+                    if (order.items && order.items.length) {
+                        for (let j = 0; j < order.items.length; j++) {
+                            const item = order.items[j];
+                            itemsHtml += `<div class="order-item">
+                                <span>${escapeHtml(item.name)} x${item.quantity}</span>
+                                <span>${(item.price * item.quantity).toLocaleString()} ₽</span>
+                            </div>`;
+                        }
+                    }
+                    
+                    const orderDate = new Date(order.createdAt).toLocaleString();
+                    
+                    html += `<div class="order-card">
+                        <div class="order-header">
+                            <div><strong>Заказ #${order.id.slice(-6)}</strong> от ${orderDate}</div>
+                            <div class="order-status ${statusClass}">${statusText}</div>
+                        </div>
+                        <div class="order-items">${itemsHtml}</div>
+                        <div class="order-total">💰 Итого: ${(order.total || 0).toLocaleString()} ₽</div>
+                    </div>`;
+                }
+                container.innerHTML = html;
+            } catch(error) {
+                console.error('Ошибка загрузки заказов:', error);
+                container.innerHTML = '<p style="text-align:center;padding:2rem;color:#dc2626;">❌ Ошибка загрузки заказов. Попробуйте позже.</p>';
+            }
+        }
+        
+        function getStatusText(status) {
+            const map = {
+                'new': '🆕 Новый',
+                'paid': '💳 Оплачен',
+                'shipped': '🚚 В доставке',
+                'completed': '✅ Выполнен',
+                'cancelled': '❌ Отменён'
+            };
+            return map[status] || '🆕 Новый';
+        }
+        
+        function getStatusClass(status) {
+            const map = {
+                'new': 'status-new',
+                'paid': 'status-paid',
+                'shipped': 'status-shipped',
+                'completed': 'status-completed',
+                'cancelled': 'status-cancelled'
+            };
+            return map[status] || 'status-new';
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text).replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+        }
+        
+        document.getElementById('searchBtn')?.addEventListener('click', () => {
+            const val = document.getElementById('searchInput').value;
+            if (val) window.location.href = `catalog.html?search=${encodeURIComponent(val)}`;
+        });
+        
+        loadProfile();
+        updateCartCount();
+        updateAuthUI();
+    </script>
+<script>
+    // Ротация GIF и текстов загрузки
+    const gifList = [
+        'images/loader1.gif',
+        'images/loader2.gif',
+        'images/loader3.gif',
+        'images/loader4.gif',
+        'images/loader5.gif'
+    ];
+    
+    const loadingTexts = [
+        'Загрузка товаров...',
+        'Подготовка каталога...',
+        'Упаковываем заказы...',
+        'Кормим питомцев...',
+        'Ищем лучшие цены...',
+        'Загружаем игрушки...',
+        'Проверяем наличие...',
+        'Всё для ваших любимцев...'
+    ];
+    
+    const tips = [
+        '🐾 Кошки обожают игрушки-мышки!',
+        '🐶 Собакам нужны ежедневные прогулки',
+        '🐹 Грызуны любят лабиринты и туннели',
+        '🐦 Попугаям нужны зеркала и колокольчики',
+        '🐟 Рыбкам важен чистый аквариум',
+        '💧 Свежая вода — залог здоровья питомца',
+        '🦷 Регулярно чистите зубы животным',
+        '🏠 У питомца должно быть своё место'
+    ];
+    
+    let currentIndex = 0;
+    const gifElement = document.getElementById('preloaderGif');
+    const textElement = document.getElementById('loadingText');
+    const tipElement = document.getElementById('loadingTip');
+    
+    // Меняем GIF каждые 1.5 секунды
+    if (gifElement) {
+        const interval = setInterval(() => {
+            currentIndex = (currentIndex + 1) % gifList.length;
+            gifElement.src = gifList[currentIndex];
+            
+            if (textElement) {
+                textElement.textContent = loadingTexts[currentIndex % loadingTexts.length];
+            }
+            if (tipElement) {
+                tipElement.textContent = tips[currentIndex % tips.length];
+            }
+        }, 1500);
+        
+        // Очищаем интервал после загрузки страницы
+        window.addEventListener('load', function() {
+            clearInterval(interval);
+            const preloader = document.getElementById('preloader');
+            if (preloader) {
+                setTimeout(() => {
+                    preloader.classList.add('hidden');
+                    setTimeout(() => {
+                        preloader.style.display = 'none';
+                    }, 500);
+                }, 500);
+            }
+        });
+    }
+    
+    // Скрываем preloader после полной загрузки
+    window.addEventListener('load', function() {
+        const preloader = document.getElementById('preloader');
+        if (preloader) {
+            setTimeout(() => {
+                preloader.classList.add('hidden');
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, 500);
+            }, 800);
+        }
+    });
+</script>
+</body>
+</html>
